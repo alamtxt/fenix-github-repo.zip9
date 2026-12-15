@@ -1,53 +1,69 @@
 
 const TOKEN = process.env.UPSTOX_ACCESS_TOKEN;
-
 const INSTRUMENT = "NSE_EQ|INE002A01018"; // RELIANCE
-const UNIT = "minutes";
-const INTERVAL = "5";
 
 async function main() {
   if (!TOKEN) {
-    throw new Error("UPSTOX_ACCESS_TOKEN GitHub Secret missing");
+    throw new Error("UPSTOX_ACCESS_TOKEN Secret missing");
   }
 
   const to = new Date().toISOString().slice(0, 10);
-  const fromDate = new Date(Date.now() - 7 * 86400000)
+  const from = new Date(Date.now() - 3 * 365 * 86400000)
     .toISOString().slice(0, 10);
 
   const url =
     `https://api.upstox.com/v3/historical-candle/` +
-    `${encodeURIComponent(INSTRUMENT)}/${UNIT}/${INTERVAL}/${to}/${fromDate}`;
+    `${encodeURIComponent(INSTRUMENT)}/days/1/${to}/${from}`;
 
   const response = await fetch(url, {
-    method: "GET",
     headers: {
       Accept: "application/json",
       Authorization: `Bearer ${TOKEN}`
-    }
+    },
+    signal: AbortSignal.timeout(30000)
   });
 
   const body = await response.json();
 
   if (!response.ok) {
     throw new Error(
-      `Upstox API error ${response.status}: ` +
+      `Upstox HTTP ${response.status}: ` +
       JSON.stringify(body).slice(0, 500)
     );
   }
 
   const candles = body?.data?.candles;
 
-  if (!Array.isArray(candles) || candles.length === 0) {
-    throw new Error("API connected, but no candle data returned");
+  if (!Array.isArray(candles)) {
+    throw new Error("Daily candles response format invalid");
   }
 
-  console.log("UPSTOX CONNECTION: SUCCESS");
+  const valid = candles.filter(c =>
+    Array.isArray(c) &&
+    c.length >= 6 &&
+    Number.isFinite(Number(c[1])) &&
+    Number.isFinite(Number(c[2])) &&
+    Number.isFinite(Number(c[3])) &&
+    Number.isFinite(Number(c[4])) &&
+    Number(c[4]) > 0
+  );
+
+  console.log("UPSTOX DAILY TEST");
   console.log("Instrument: RELIANCE");
-  console.log("Candles received:", candles.length);
-  console.log("Latest candle:", JSON.stringify(candles[0]));
+  console.log("Received:", candles.length);
+  console.log("Valid candles:", valid.length);
+
+  if (valid.length < 420) {
+    throw new Error(
+      `Daily history insufficient: ${valid.length}/420 candles`
+    );
+  }
+
+  console.log("DAILY DATA TEST: SUCCESS");
+  console.log("Latest candle:", JSON.stringify(valid[0]));
 }
 
 main().catch(error => {
-  console.error("UPSTOX TEST FAILED:", error.message);
+  console.error("DAILY DATA TEST FAILED:", error.message);
   process.exitCode = 1;
 });
