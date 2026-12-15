@@ -172,12 +172,13 @@ async function getMaster(){
     const master=JSON.parse(gunzipSync(compressed).toString('utf8'));
     if(!Array.isArray(master))throw new Error('Invalid Upstox instrument master');
 
+    // Exact symbol mapping does not require ISIN.
+    // Known legacy aliases are still verified against their exact ISIN.
     const equities=master.filter(x=>
       x.segment==='NSE_EQ'&&
       x.instrument_type==='EQ'&&
       x.trading_symbol&&
-      x.instrument_key&&
-      x.isin
+      x.instrument_key
     );
     const indexes=master.filter(x=>
       x.segment==='NSE_INDEX'&&x.instrument_key
@@ -201,7 +202,11 @@ function uniqueMatch(records,predicate){
 
 async function resolveInstrument(symbol){
   const {equities,indexes}=await getMaster();
-  const original=String(symbol).toUpperCase();
+
+  const raw=String(symbol).toUpperCase();
+  const original=(raw==='^NSEI'||raw==='NIFTY 50')
+    ?raw
+    :raw.replace(/\.NS$/,'');
 
   if(original==='^NSEI'||original==='NIFTY 50'){
     const item=uniqueMatch(indexes,x=>
@@ -220,7 +225,7 @@ async function resolveInstrument(symbol){
 
   const item=uniqueMatch(equities,x=>
     String(x.trading_symbol).toUpperCase()===target&&
-    (!alias||String(x.isin).toUpperCase()===alias.isin)
+    (!alias||String(x.isin||'').toUpperCase()===alias.isin)
   );
 
   if(!item){
@@ -271,6 +276,25 @@ function validateUpstoxCandles(candles,symbol){
   return out;
 }
 
+// Shared request-start limiter: spaces all Upstox requests by 250 ms.
+let lastUpstoxStart=0;
+let requestQueue=Promise.resolve();
+
+async function rateLimitUpstox(){
+  let release;
+  const previous=requestQueue;
+  requestQueue=new Promise(resolve=>{release=resolve});
+
+  await previous;
+  try{
+    const wait=Math.max(0,250-(Date.now()-lastUpstoxStart));
+    if(wait)await sleep(wait);
+    lastUpstoxStart=Date.now();
+  }finally{
+    release();
+  }
+}
+
 async function upstoxJson(url,symbol){
   let lastError=null;
 
@@ -278,6 +302,8 @@ async function upstoxJson(url,symbol){
     if(pastDeadline())throw new Error('time-budget');
 
     try{
+      await rateLimitUpstox();
+
       const r=await fetch(url,{
         headers:{
           Accept:'application/json',
@@ -324,7 +350,11 @@ async function getUpstoxBars(symbol){
   if(!TOKEN)throw new Error('UPSTOX_ACCESS_TOKEN GitHub Secret missing');
   if(pastDeadline())throw new Error('time-budget');
 
-  const key=String(symbol).toUpperCase();
+  const raw=String(symbol).toUpperCase();
+  const key=(raw==='^NSEI'||raw==='NIFTY 50')
+    ?raw
+    :raw.replace(/\.NS$/,'');
+
   const cached=barsCache.get(key);
   if(cached&&Date.now()-cached.at<5*60*1000)return cached.bars;
 
