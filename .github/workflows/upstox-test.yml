@@ -1,0 +1,23 @@
+
+name: Upstox Historical Data Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test-upstox:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Test Upstox API
+        env:
+          UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
+        run: node upstox-test.mjs
