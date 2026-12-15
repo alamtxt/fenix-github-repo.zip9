@@ -6,36 +6,87 @@ const URL =
   'https://assets.upstox.com/market-quote/instruments/exchange/complete.json.gz';
 
 const targets = {
-  TATAMOTORS: ['TATA MOTORS LIMITED', 'TATA MOTORS PASS VEH LTD'],
-  LTIM: ['LTIMINDTREE LIMITED', 'LTI MINDTREE LIMITED'],
-  ICICIPRULI: ['ICICI PRUDENTIAL LIFE INSURANCE COMPANY LIMITED'],
-  ZOMATO: ['ETERNAL LIMITED'],
-  PBFINTECH: ['PB FINTECH LIMITED'],
-  ADANIWILMAR: ['AWL AGRI BUSINESS LIMITED'],
-  AKZOINDIA: ['AKZO NOBEL INDIA LIMITED'],
-  GSPL: ['GUJARAT STATE PETRONET LIMITED'],
-  GUJGASLTD: ['GUJARAT GAS LIMITED'],
-  HEG: ['HEG LIMITED'],
-  IBULHSGFIN: ['SAMMAAN CAPITAL LIMITED'],
-  IIFLSEC: ['IIFL SECURITIES LIMITED'],
-  INFIBEAM: ['INFIBEAM AVENUES LIMITED'],
-  ISEC: ['ICICI SECURITIES LIMITED'],
-  JBCHEPHARM: ['JB CHEMICALS AND PHARMACEUTICALS LIMITED'],
-  LAXMIMACH: ['LAXMI MACHINE WORKS LIMITED'],
-  RAJESHEXPO: ['RAJESH EXPORTS LIMITED'],
-  RAYMOND: ['RAYMOND LIMITED'],
-  STLTECH: ['STERLITE TECHNOLOGIES LIMITED'],
-  SUVENPHAR: ['SUVEN PHARMACEUTICALS LIMITED'],
-  SWANENERGY: ['SWAN ENERGY LIMITED'],
-  TV18BRDCST: ['NETWORK18 MEDIA & INVESTMENTS LIMITED'],
-  'MCDOWELL-N': ['UNITED SPIRITS LIMITED'],
-  KALPATPOWR: ['KALPATARU PROJECTS INTERNATIONAL LIMITED'],
-  RAILVIKAS: ['RAIL VIKAS NIGAM LIMITED']
+  TATAMOTORS: ['TATA MOTORS', 'TATA MOTORS PASS VEH'],
+  LTIM: ['LTIMINDTREE', 'LTI MINDTREE'],
+  ICICIPRULI: ['ICICI PRUDENTIAL LIFE', 'ICICI PRUDENTIAL'],
+  ZOMATO: ['ETERNAL'],
+  PBFINTECH: ['PB FINTECH', 'POLICYBAZR'],
+  ADANIWILMAR: ['AWL AGRI BUSINESS', 'ADANI WILMAR'],
+  AKZOINDIA: ['AKZO NOBEL INDIA', 'AKZO NOBEL'],
+  GSPL: ['GUJARAT STATE PETRONET'],
+  GUJGASLTD: ['GUJARAT GAS'],
+  HEG: ['HEG LIMITED', 'HEGRAPHITE'],
+  IBULHSGFIN: ['SAMMAAN CAPITAL', 'INDIABULLS HOUSING'],
+  IIFLSEC: ['IIFL SECURITIES'],
+  INFIBEAM: ['INFIBEAM AVENUES', 'INFIBEAM'],
+  ISEC: ['ICICI SECURITIES'],
+  JBCHEPHARM: ['JB CHEMICALS', 'JB CHEMICALS PHARMACEUTICALS'],
+  LAXMIMACH: ['LAXMI MACHINE WORKS'],
+  RAJESHEXPO: ['RAJESH EXPORTS'],
+  RAYMOND: ['RAYMOND'],
+  STLTECH: ['STERLITE TECHNOLOGIES', 'STL TECH'],
+  SUVENPHAR: ['SUVEN PHARMACEUTICALS'],
+  SWANENERGY: ['SWAN ENERGY'],
+  TV18BRDCST: ['NETWORK18 MEDIA', 'NETWORK 18'],
+  'MCDOWELL-N': ['UNITED SPIRITS'],
+  KALPATPOWR: ['KALPATARU PROJECTS', 'KALPATARU'],
+  RAILVIKAS: ['RAIL VIKAS NIGAM']
 };
 
-const norm = s => String(s || '')
-  .toUpperCase()
-  .replace(/[^A-Z0-9]/g, '');
+const norm = s =>
+  String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+const stop = new Set([
+  'LIMITED', 'LTD', 'THE', 'AND', 'OF',
+  'COMPANY', 'CO', 'INDIA'
+]);
+
+function tokens(s) {
+  return norm(s)
+    .match(/[A-Z]+|[0-9]+/g) || [];
+}
+
+function scoreRecord(record, oldSymbol, hints) {
+  const symbol = norm(record.trading_symbol);
+  const name = norm(record.name || record.short_name || '');
+  let score = 0;
+  const reasons = [];
+
+  if (symbol === norm(oldSymbol)) {
+    score = Math.max(score, 200);
+    reasons.push('EXACT_OLD_SYMBOL');
+  }
+
+  for (const hint of hints) {
+    const h = norm(hint);
+
+    if (name === h) {
+      score = Math.max(score, 180);
+      reasons.push(`EXACT_NAME:${hint}`);
+    } else if (name.includes(h)) {
+      score = Math.max(score, 150);
+      reasons.push(`NAME_CONTAINS:${hint}`);
+    } else if (symbol.includes(h)) {
+      score = Math.max(score, 120);
+      reasons.push(`SYMBOL_CONTAINS:${hint}`);
+    } else {
+      const ht = tokens(hint).filter(t => !stop.has(t));
+      const nt = new Set(tokens(record.name || record.short_name || '')
+        .filter(t => !stop.has(t)));
+
+      const overlap = ht.filter(t => nt.has(t)).length;
+      const ratio = ht.length ? overlap / ht.length : 0;
+
+      if (ht.length >= 2 && ratio >= 0.65) {
+        const partialScore = Math.round(70 + ratio * 30);
+        score = Math.max(score, partialScore);
+        reasons.push(`TOKEN_MATCH:${hint}:${ratio.toFixed(2)}`);
+      }
+    }
+  }
+
+  return { score, reasons };
+}
 
 async function main() {
   const response = await fetch(URL, {
@@ -61,41 +112,40 @@ async function main() {
 
   const output = [];
 
-  for (const [oldSymbol, aliases] of Object.entries(targets)) {
-    const exactSymbols = new Set([norm(oldSymbol)]);
-    const exactNames = new Set(aliases.map(norm));
+  for (const [oldSymbol, hints] of Object.entries(targets)) {
+    const matches = records
+      .map(record => {
+        const result = scoreRecord(record, oldSymbol, hints);
+        return { record, ...result };
+      })
+      .filter(x => x.score >= 70)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 8);
 
-    const candidates = records.filter(x => {
-      const symbol = norm(x.trading_symbol);
-      const name = norm(x.name || x.short_name || '');
-
-      return exactSymbols.has(symbol) || exactNames.has(name);
-    }).map(x => ({
-      trading_symbol: x.trading_symbol,
-      name: x.name || x.short_name || '',
-      instrument_key: x.instrument_key,
-      isin: x.isin || null
-    }));
-
-    const unique = [
-      ...new Map(
-        candidates.map(x => [x.instrument_key, x])
-      ).values()
+    const candidates = [
+      ...new Map(matches.map(x => [
+        x.record.instrument_key,
+        {
+          trading_symbol: x.record.trading_symbol,
+          name: x.record.name || x.record.short_name || '',
+          instrument_key: x.record.instrument_key,
+          isin: x.record.isin || null,
+          review_score: x.score,
+          match_reasons: x.reasons
+        }
+      ])).values()
     ];
-
-    const status =
-      unique.length === 0 ? 'NOT_FOUND' :
-      unique.length === 1 ? 'REVIEW_ONE_MATCH' :
-      'AMBIGUOUS_REVIEW';
 
     output.push({
       old_symbol: oldSymbol,
-      status,
-      candidates: unique
+      status: candidates.length
+        ? 'CANDIDATES_REVIEW_ONLY'
+        : 'NO_CANDIDATE_FOUND',
+      candidates
     });
 
-    console.log(`\n${oldSymbol}: ${status}`);
-    console.log(unique.length ? unique : 'No exact match');
+    console.log(`\n${oldSymbol}: ${candidates.length} candidates`);
+    console.log(candidates);
   }
 
   fs.writeFileSync(
@@ -103,7 +153,8 @@ async function main() {
     JSON.stringify(output, null, 2)
   );
 
-  console.log('\nSTRICT AUDIT COMPLETE');
+  console.log('\nBROAD CANDIDATE AUDIT COMPLETE');
+  console.log('No automatic instrument mapping was performed.');
 }
 
 main().catch(error => {
