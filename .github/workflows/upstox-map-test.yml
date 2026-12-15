@@ -1,0 +1,33 @@
+name: Upstox Symbol Mapping Test
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "upstox-map-test.mjs"
+      - "symbols.txt"
+      - ".github/workflows/upstox-map-test.yml"
+
+jobs:
+  mapping-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Run Upstox mapping test
+        run: node upstox-map-test.mjs
+
+      - name: Upload mapping result
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: upstox-symbol-mapping
+          path: upstox-symbol-map.json
+          if-no-files-found: error
