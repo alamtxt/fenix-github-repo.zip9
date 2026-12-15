@@ -1,191 +1,92 @@
-
-// data.mjs – Yahoo chart fetch with explicit response validation and diagnostics
-import {fin,ISTd,sleep,CFG,IND} from './core.mjs';
-export const SELF=process.argv.includes('--selftest');
-const UA={'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36'};
-const PX=(process.env.YAHOO_PROXY||'').replace(/\/$/,''),PK=process.env.YAHOO_PROXY_KEY||'';
-export const yurl=(host,path)=>PX?PX+path:'https://'+host+path;
-export const yhead=()=>PK?{...UA,'x-key':PK}:UA;
-export const viaProxy=!!PX;
-export const stats={primary:0,backup:0,fail:0,retry429:0,codes:{},errors:{}};
-const count=(obj,key)=>obj[key]=(obj[key]||0)+1;
-let DEADLINE=Infinity;
-export const setDeadline=ms=>{DEADLINE=ms};
-export const pastDeadline=()=>Date.now()>DEADLINE;
-
-export function synth(sym,n=1250){
- let seed=[...sym].reduce((s,c)=>s+c.charCodeAt(0),7);
- const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,out=[];
- let p=100;
- const drift=(sym.charCodeAt(0)%3-1)*.0012;
- for(let k=0;k<n;k++){
-  const o=p*(1+(rnd()-.5)*.004);
-  p=o*(1+.0004+drift+(rnd()-.5)*.025);
-  out.push({t:Math.floor((Date.now()-(n-k)*864e5)/1000),o,h:Math.max(o,p)*1.004,l:Math.min(o,p)*.996,c:p,v:1e6*(1+rnd())})
- }
- return out
-}
-
-export async function one(host,sym,range){
- const u=yurl(host,'/v8/finance/chart/'+encodeURIComponent(sym)+'?interval=1d&range='+range);
- let lastErr='unknown';
- for(let a=0;a<2;a++){
-  if(pastDeadline())throw new Error('time-budget');
-  let r;
-  try{
-   r=await fetch(u,{headers:yhead(),signal:AbortSignal.timeout(15000)})
-  }catch(e){
-   lastErr='network:'+String(e.name||e.message||e);
-   count(stats.errors,lastErr);
-   if(a===1)throw new Error(lastErr);
-   await sleep(700);
-   continue
-  }
-  count(stats.codes,String(r.status));
-  if(r.status===429){
-   stats.retry429++;
-   lastErr='HTTP 429';
-   if(a===0){await sleep(1800);continue}
-   throw new Error(lastErr)
-  }
-  if(r.status>=500&&a===0){
-   lastErr='HTTP '+r.status;
-   await sleep(1000);
-   continue
-  }
-  if(!r.ok){
-   lastErr='HTTP '+r.status;
-   count(stats.errors,lastErr);
-   throw new Error(lastErr)
-  }
-  let j;
-  try{j=await r.json()}
-  catch(e){
-   lastErr='invalid-json';
-   count(stats.errors,lastErr);
-   throw new Error(lastErr)
-  }
-  const q=j&&j.chart&&j.chart.result&&j.chart.result[0];
-  if(!q){
-   const err=j&&j.chart&&j.chart.error;
-   lastErr=err?'Yahoo:'+String(err.code||'error')+':'+String(err.description||'').slice(0,90):'HTTP 200 empty-chart';
-   count(stats.errors,lastErr);
-   throw new Error(lastErr)
-  }
-  const z=q.indicators&&q.indicators.quote&&q.indicators.quote[0];
-  if(!Array.isArray(q.timestamp)||!z){
-   lastErr='HTTP 200 missing-candles';
-   count(stats.errors,lastErr);
-   throw new Error(lastErr)
-  }
-  const bars=q.timestamp.map((t,i)=>({
-   t,o:z.open&&z.open[i],h:z.high&&z.high[i],
-   l:z.low&&z.low[i],c:z.close&&z.close[i],
-   v:z.volume&&z.volume[i]||0
-  }));
-  const usable=bars.filter(x=>fin(x.t)&&[x.o,x.h,x.l,x.c].every(fin)&&x.c>0);
-  if(!usable.length){
-   lastErr='HTTP 200 zero-valid-candles';
-   count(stats.errors,lastErr);
-   throw new Error(lastErr)
-  }
-  return bars
- }
- throw new Error(lastErr)
-}
-
-export async function getBars(sym,range='5y'){
- if(SELF)return synth(sym);
- if(pastDeadline())return null;
- try{
-  const b=await one('query1.finance.yahoo.com',sym,range);
-  stats.primary++;b.src='primary';return b
- }catch(e){
-  count(stats.errors,'primary:'+String(e.message||e).slice(0,100))
- }
- if(CFG.useBackupHost!==false){
-  try{
-   const b=await one('query2.finance.yahoo.com',sym,range);
-   stats.backup++;b.src='backup';return b
-  }catch(e){
-   count(stats.errors,'backup:'+String(e.message||e).slice(0,100))
-  }
- }
- stats.fail++;
- return null
-}
-
-export function validate(bars,cfg=CFG,now=Date.now()){
- if(!Array.isArray(bars)||!bars.length)return{ok:false,reason:'no-data'};
- let b=bars.map(x=>x&&({...x,o:fin(x.o)?x.o:x.c}))
- .filter(x=>x&&[x.o,x.h,x.l,x.c].every(fin)&&x.c>0&&x.h>=x.l&&fin(x.t));
- b.sort((a,c)=>a.t-c.t);
- const seen=new Map();
- b.forEach(x=>seen.set(ISTd(x.t*1000),x));
- b=[...seen.values()];
- if(b.length<420)return{ok:false,reason:'short-history',bars:b};
- const last=b.slice(-500);
- for(let i=1;i<last.length;i++)
-  if(Math.abs(last[i].c/last[i-1].c-1)*100>cfg.maxJumpPct)
-   return{ok:false,reason:'jump-or-split',bars:b};
- const z=b.slice(-60).filter(x=>!(x.v>0)).length;
- if(z>12)return{ok:false,reason:'zero-volume',bars:b};
- if((now-b[b.length-1].t*1000)/864e5>cfg.maxStaleDays)
-  return{ok:false,reason:'stale',bars:b};
- return{ok:true,bars:b}
-}
-
-export function trimPartial(bars,istMin,today){
- if(bars.length&&ISTd(bars[bars.length-1].t*1000)===today&&istMin<940)
-  return bars.slice(0,-1);
- return bars
-}
-
-export async function regime(nifty){
- const b=nifty||await getBars('^NSEI','2y');
- if(!b||b.length<220)return null;
- const R=IND(b),n=R.n-1,c=R.c[n],e50=R.e50[n],e200=R.e200[n],adx=R.adx[n];
- return c>e50&&e50>e200&&adx>=20?'🟢 Nifty UPTREND':
- c<e50&&e50<e200&&adx>=20?'🔴 Nifty DOWNTREND':'🟡 Nifty SIDEWAYS'
-}
-
-export async function enrich(names){
- const out={};
- if(!names.length||PX)return out;
- if(SELF){
-  names.forEach((n,i)=>{out[n]={sector:i%2?'Financials':'IT',earn:i==1?4:null}});
-  return out
- }
- try{
-  const r0=await fetch('https://fc.yahoo.com',{redirect:'manual',headers:UA});
-  const ck=(r0.headers.getSetCookie?r0.headers.getSetCookie():[])
-   .map(x=>x.split(';')[0]).join('; ');
-  const cr=await(await fetch('https://query1.finance.yahoo.com/v1/test/getcrumb',{
-   headers:{...UA,Cookie:ck}
-  })).text();
-  if(!cr||cr.length>40||/<|Too Many/.test(cr))
-   throw new Error('crumb nahi mila');
-  for(const n of [...new Set(names)]){
-   try{
-    const u='https://query2.finance.yahoo.com/v10/finance/quoteSummary/'+
-     encodeURIComponent(n+'.NS')+
-     '?modules=assetProfile,calendarEvents&crumb='+encodeURIComponent(cr);
-    const j=await(await fetch(u,{headers:{...UA,Cookie:ck}})).json();
-    const q=j.quoteSummary.result[0];
-    const ed=(q.calendarEvents&&q.calendarEvents.earnings&&
-     q.calendarEvents.earnings.earningsDate||[])
-     .map(x=>x.raw*1000).filter(x=>x>Date.now()-864e5).sort()[0];
-    out[n]={
-     sector:q.assetProfile&&q.assetProfile.sector||null,
-     earn:ed?Math.ceil((ed-Date.now())/864e5):null
-    }
-   }catch(e){
-    count(stats.errors,'enrich:'+String(e.message||e).slice(0,80))
-   }
-   await sleep(150)
-  }
- }catch(e){
-  console.log('enrich skip:',e.message)
- }
- return out
-}
+// scan.mjs v3 – modes: close | morning | weekly | recheck | fail   (--selftest = nakli data, Telegram nahi)
+import fs from 'node:fs';import os from 'node:os';
+import {fin,ISTd,ISTm,isWeekday,sleep,rd,wr,esc,CFG,VERSION,IND} from './core.mjs';
+import {SELF,getBars,one,validate,trimPartial,regime,enrich,stats,setDeadline,pastDeadline,yurl,yhead,viaProxy} from './data.mjs';
+import {evalDir,pickTop} from './signals.mjs';
+import {resolve,resolveIntra,status,agg,ledgerOf,buildDash,dashHTML,archiveMonth,drift} from './book.mjs';
+import {closeMsg,morningMsg,weeklyMsg,holdMsg} from './msgs.mjs';
+import {fetch5,analyze,alertMsg,indexChg} from './intraday.mjs';
+import {sizing} from './signals.mjs';
+const MODE=(process.argv.find(a=>a.startsWith('--mode='))||'--mode=close').slice(7);
+const ROOT=SELF?os.tmpdir()+'/fenix-selftest':'.';if(SELF&&MODE=='close')fs.rmSync(ROOT,{recursive:true,force:true});
+const DATA=ROOT+'/data',DOCS=ROOT+'/docs',HERE=p=>new URL(p,import.meta.url);
+const list=f=>{try{return fs.readFileSync(HERE(f),'utf8').split(/\r?\n/).map(x=>x.replace(/#.*/,'').trim().toUpperCase()).filter(Boolean)}catch(e){return[]}};
+async function tg(text){const T=process.env.TELEGRAM_BOT_TOKEN,C=process.env.TELEGRAM_CHAT_ID||'7784180001';
+  if(SELF||!T){console.log(SELF?'':'(Telegram secret nahi mila – message sirf log me)');return}
+  const parts=[];let cur='';for(const ln of text.split('\n')){if((cur+ln).length>3800){parts.push(cur);cur=''}cur+=ln+'\n'}if(cur)parts.push(cur);
+  for(const p of parts){const r=await fetch('https://api.telegram.org/bot'+T+'/sendMessage',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({chat_id:C,text:p,parse_mode:'HTML',disable_web_page_preview:true})});console.log('Telegram:',r.status);await sleep(400)}}
+const plain=s=>s.replace(/<[^>]+>/g,'');
+const summary=s=>{if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'```\n'+plain(s)+'\n```\n')};
+const loadH=()=>rd(DATA+'/picks.json',[]);
+async function close(){
+  const t0=Date.now(),today=ISTd(),hol=rd(HERE('./holidays.json'),[]);
+  if(!SELF&&(hol.includes(today)||!isWeekday())){console.log('Aaj holiday/weekend – scan skip');return}
+  const mute=new Set([...(CFG.mute||[]).map(x=>String(x).toUpperCase()),...list('./mute.txt')]);
+  const syms=list('./symbols.txt').filter(s=>!mute.has(s));const skip={},bump=k=>skip[k]=(skip[k]||0)+1;
+  const map={},B=[],Sl=[];let lastDay='',idx=0,abort=false;setDeadline(t0+(CFG.budgetMin||13)*60000);
+  const nraw=await getBars('^NSEI','5y'),nv=nraw&&validate(nraw);let nifty=nv&&nv.bars?trimPartial(nv.bars,ISTm(),today):null;
+  const niftyDay=nifty&&nifty.length?ISTd(nifty[nifty.length-1].t*1000):'';
+  const worker=async()=>{while(idx<syms.length&&!abort){const s=syms[idx++];const raw=await getBars(s+'.NS');if(!SELF)await sleep(120);
+    if(!SELF&&idx>=40&&stats.primary+stats.backup==0){abort=true;break} // 40 koshish, ek bhi data nahi = Yahoo block
+    const v=validate(raw);if(!v.ok){bump(pastDeadline()?'time-budget':v.reason);continue}let bars=trimPartial(v.bars,ISTm(),today);if(bars.length<420){bump('short-history');continue}
+    const ld=ISTd(bars[bars.length-1].t*1000);if(lastDay<ld)lastDay=ld;
+    const tv=bars.slice(-20).reduce((a,x)=>a+x.c*x.v,0)/20;if(!SELF&&tv<CFG.minLiquidityCr*1e7){bump('kam-liquid');continue}
+    map[s]=bars;try{const lb=SELF?0:Math.min(5,Math.max(0,Math.log10(tv/(CFG.minLiquidityCr*1e7))*3));const b=evalDir(bars,1),sl=evalDir(bars,-1);
+      if(b){b.rank+=lb;B.push({n:s,...b})}if(sl){sl.rank+=lb;Sl.push({n:s,...sl})}}catch(e){bump('calc-error')}}};
+  await Promise.all([1,2,3,4,5,6].map(worker));
+  const scanned=Object.keys(map).length,skipped=syms.length-scanned;if(abort)skip['yahoo-block']=syms.length-idx+1;
+  if(scanned<syms.length*0.5&&!SELF){console.log('Data bahut kam mila ('+scanned+'/'+syms.length+')');await tg(`❌ <b>Fenix Pro</b>: sirf ${scanned}/${syms.length} stocks ka data mila (skip: ${esc(JSON.stringify(skip))}).\nYahoo ke jawab: ${esc(JSON.stringify(stats.codes))}\n${abort?'Yahoo GitHub ke server ko block/rok raha lagta hai (429/403).':''} Aaj ke picks nahi bheje. Thodi der baad dobara chalao ya mode diag chalao.`);process.exitCode=1;return}
+  const day=niftyDay||lastDay; // "market khula tha ya nahi" ka asli saboot = Nifty ka aakhri candle
+  const reg=await regime(nifty&&nifty.length>=220?nifty:null).catch(()=>null)||(SELF?'(selftest)':null);
+  const H=resolve(loadH(),map,nifty);
+  const done=H.filter(h=>h.res!=null),st=status(done);
+  const up=pickTop(B),dn=pickTop(Sl),all=[...up,...dn];
+  const info=await enrich(all.map(r=>r.n));all.forEach(r=>{r.info=info[r.n]||null});
+  const conc=[[up,'Buy'],[dn,'Sell']].map(([L,nm])=>{const c={};L.forEach(r=>{const s=r.info&&r.info.sector;if(s)c[s]=(c[s]||0)+1});const k=Object.keys(c).filter(s=>c[s]>=3);return k.length?`⚠ ${nm} picks me ek hi sector ke ${k.map(s=>s+' ('+c[s]+')').join(', ')} stock – sab saath ulte gaye to risk judta hai`:''}).filter(Boolean);
+  const EV=rd(HERE('./events.json'),[]);const evOf=r=>EV.filter(e=>{const d=(Date.parse(e.date)-Date.parse(day))/864e5;return d>=0&&d<=2}).map(e=>e.name+' ('+e.date+')');
+  const sessionOk=SELF||day===today;
+  if(sessionOk)all.forEach(r=>{if(!H.some(h=>h.n==r.n&&h.date==day&&h.dir==r.dir))H.push({date:day,n:r.n,dir:r.dir,close:r.close,tier:r.tier,stop:+r.stop.toFixed(2),t1:+r.t1.toFixed(2),sector:r.info&&r.info.sector||null})});
+  const Hs=H.slice(-3000),L=ledgerOf(Hs,map);wr(DATA+'/picks.json',Hs);wr(DATA+'/ledger.json',L);
+  const health={scanned,total:syms.length,skipped:skip,sec:Math.round((Date.now()-t0)/1000),src:{...stats},version:VERSION};
+  const D=buildDash(Hs,L,status(Hs.filter(h=>h.res!=null)),health);wr(DATA+'/dashboard.json',D);fs.mkdirSync(DOCS,{recursive:true});fs.writeFileSync(DOCS+'/index.html',dashHTML(D));
+  wr(DATA+'/latest.json',{date:day,reg,up,dn,status:D.status,health});
+  const IL=rd(DATA+'/intraday_log.json',[]);resolveIntra(IL,map);wr(DATA+'/intraday_log.json',IL);const iD=IL.filter(h=>h.res!=null),iA=agg(iD),iS=iA.n?`\nIntraday alerts (din ke close tak): ${iA.w}/${iA.n} sahi (${iA.win.toFixed(0)}%), avg ${iA.avg.toFixed(2)}%`:'';
+  const A=D.overall,stat0=A.n?`Forward-test: ${A.w}/${A.n} sahi (${A.win.toFixed(0)}%), avg ${A.avg.toFixed(2)}%${fin(A.ex)?', Nifty se '+(A.ex>=0?'+':'')+A.ex.toFixed(2)+'%':''}`:'Forward-test: abhi koi closed pick nahi.';const stat=stat0+iS;
+  const dataNote=stats.backup?`ℹ️ ${stats.backup} stocks ka data backup host se aaya`:'';
+  const msg=closeMsg({lastDay:day,reg,total:syms.length,scanned,skipped,up,dn,conc,st:D.status,stat,evOf,dataNote});
+  console.log(plain(msg));summary(msg);
+  if(!sessionOk){console.log('Aaj ('+today+') ka candle nahi mila.');if(isWeekday()&&!SELF)await tg('ℹ️ Fenix Pro: aaj ('+today+') ka daily candle nahi mila (holiday ya data late). Picks nahi bheje – thodi der baad Run workflow se dobara chalao.');return}
+  await tg(msg);
+  const hs=list('./holdings.txt'),al=hs.map(h=>{const r=Sl.find(x=>x.n==h);return r?holdMsg(h,r):null}).filter(Boolean);
+  if(al.length){if(SELF)console.log(plain(al.join('\n')));else await tg('💼 <b>Holdings alert</b>\n'+al.join('\n'))}}
+async function intraday(){const today=ISTd(),m=ISTm(),hol=rd(HERE('./holidays.json'),[]);
+  if(!SELF&&(!isWeekday()||hol.includes(today)||m<575||m>(CFG.intradayLast||885))){console.log('intraday: abhi alert ka time nahi (9:35–14:45 IST)');return}
+  const mute=new Set([...(CFG.mute||[]).map(x=>String(x).toUpperCase()),...list('./mute.txt')]);
+  const L=rd(DATA+'/latest.json',{}),extra=[...(L.up||[]),...(L.dn||[])].map(r=>r.n);
+  const uni=[...new Set([...list('./watch.txt'),...list('./holdings.txt'),...extra,...list('./intraday.txt')])].filter(s=>!mute.has(s)).slice(0,CFG.intradayMax||120);
+  let S=rd(DATA+'/intraday_state.json',{date:'',sent:{}});if(S.date!==today)S={date:today,sent:{}};
+  const IL=rd(DATA+'/intraday_log.json',[]),st=status(IL.filter(h=>h.res!=null),{...CFG,pauseMinClosed:CFG.intradayPauseMin||40}),paused=st.s=='PAUSED'&&CFG.autoPause;
+  const res=[];let idx=0,ok=0;const w=async()=>{while(idx<uni.length){const s=uni[idx++];const b=await fetch5(s+'.NS');if(!SELF)await sleep(100);if(!b){continue}ok++;const a=analyze(b,CFG,today);if(a)res.push({n:s,...a})}};
+  await Promise.all([1,2,3,4,5].map(w));
+  if(ok<uni.length*0.3&&!SELF){console.log('intraday: data nahi mila '+ok+'/'+uni.length);if(!S.errSent){S.errSent=1;wr(DATA+'/intraday_state.json',S);await tg('ℹ️ Fenix intraday: Yahoo se 5-min data nahi mil raha ('+ok+'/'+uni.length+'). Aaj ke baaki alert shayad na aayein.')}return}
+  const nb=await fetch5('^NSEI'),ic=indexChg(nb,today);
+  const fresh=res.filter(r=>!S.sent[r.n+'|'+r.dir]).sort((a,b)=>b.pts-a.pts||b.volx-a.volx).slice(0,CFG.intradayMaxAlerts||6);
+  for(const r of fresh){S.sent[r.n+'|'+r.dir]=r.t;IL.push({date:today,n:r.n,dir:r.dir,price:+r.price.toFixed(2),stop:+r.stop.toFixed(2),t1:+r.t1.toFixed(2),why:r.why.join('; ').slice(0,200),t:r.t});
+    const msg=alertMsg(r.n,r,ic,sizing({p:r.price,stop:r.stop}));console.log(plain(msg)+'\n');if(!paused)await tg(msg)}
+  console.log(`intraday: ${uni.length} stocks, ${res.length} signal, ${fresh.length} naye, status ${st.s}${paused?' (PAUSED: alert nahi bheje, sirf log)':''}`);
+  if(fresh.length||S.date!==rd(DATA+'/intraday_state.json',{}).date){wr(DATA+'/intraday_state.json',S);wr(DATA+'/intraday_log.json',IL.slice(-2000))}}
+async function morning(){const L=rd(DATA+'/latest.json',null);if(!L||!L.date||(Date.now()-Date.parse(L.date))/864e5>4){console.log('latest.json nahi/purana');return}
+  if(CFG.sendMorning===false)return;if(L.status&&L.status.s=='PAUSED'&&CFG.autoPause){console.log('PAUSED – morning skip');return}
+  const msg=morningMsg(L,SELF?'(selftest)':await regime().catch(()=>null),L.status||{s:'?'});console.log(plain(msg));await tg(msg)}
+async function weekly(){if(CFG.sendWeekly===false)return;const H=rd(DATA+'/picks.json',[]),D=rd(DATA+'/dashboard.json',null)||buildDash(H,[],status(H.filter(h=>h.res!=null)),null);
+  const done=H.filter(h=>h.res!=null),wk=done.filter(h=>h.rd&&(Date.now()-Date.parse(h.rd))/864e5<=8),S=agg,best=[...wk].sort((a,b)=>b.res-a.res)[0],worst=[...wk].sort((a,b)=>a.res-b.res)[0];
+  const IL=rd(DATA+'/intraday_log.json',[]).filter(h=>h.res!=null),iw=IL.filter(h=>(Date.now()-Date.parse(h.date))/864e5<=8),ia=S(iw),il=ia.n?`⚡ Intraday alerts is hafte: ${ia.w}/${ia.n} sahi (${ia.win.toFixed(0)}%), avg ${ia.avg.toFixed(2)}% (din ke close tak)`:'⚡ Intraday alerts: is hafte koi closed nahi';
+  const msg=weeklyMsg(D,{all:S(wk),buy:S(wk.filter(h=>h.dir>0)),sell:S(wk.filter(h=>h.dir<0))},best,worst,drift(done)).replace('\n\nGuarantee nahi.','\n'+il+'\n\nGuarantee nahi.');console.log(plain(msg));summary(msg);await tg(msg)}
+async function recheck(){const H=rd(DATA+'/picks.json',[]),done=H.filter(h=>h.res!=null),st=status(done),dr=drift(done),ar=archiveMonth(DATA,H);
+  const msg=`🔁 <b>Fenix Pro – mahine ka re-check</b>\nStatus: <b>${st.s}</b> – ${esc(st.why)}\nClosed picks: ${st.n}${st.n?`, win ${st.win.toFixed(0)}% (Wilson ${st.lb.toFixed(0)}–${st.ub.toFixed(0)}%), avg ${st.avg.toFixed(2)}%`:''}\n${dr?`Pichle 30 vs purane: win ${dr.recent.win.toFixed(0)}% vs ${dr.older.win.toFixed(0)}% ${dr.worse?'⚠ drift (kharab)':'✔ stable'}`:'Drift check ke liye 60+ closed picks chahiye.'}\n${ar?'🗄 Is mahine ka backup data/archive me rakha.':''}\n\nAgar status PAUSED/drift dikhe to picks par bharosa kam rakho; thresholds config.json me badal sakte ho.`;
+  console.log(plain(msg));summary(msg);await tg(msg)}
+async function diag(){const out=[];for(const h of ['query1.finance.yahoo.com','query2.finance.yahoo.com']){for(const s of ['RELIANCE.NS','^NSEI']){const t=Date.now();try{const u=yurl(h,'/v8/finance/chart/'+encodeURIComponent(s)+'?interval=1d&range=1mo');const r=await fetch(u,{headers:yhead(),signal:AbortSignal.timeout(15000)});let n='';if(r.ok){const j=await r.json();n=' candles='+((j.chart.result[0].timestamp||[]).length)}out.push(`${h} ${s}: HTTP ${r.status}${n} (${Date.now()-t}ms)`)}catch(e){out.push(`${h} ${s}: ERROR ${e.name||e.message} (${Date.now()-t}ms)`)}}}
+  const msg='🩺 <b>Fenix Pro diag</b> v'+VERSION+(viaProxy?' (proxy ke raaste)':' (seedha Yahoo)')+'\n'+out.map(esc).join('\n')+'\n\n200 + candles = theek. 429/403 = Yahoo GitHub ko rok raha hai. ERROR = network.';console.log(plain(msg));summary(msg);await tg(msg)}
+async function fail(){await tg('❌ <b>Fenix Pro scan fail hua</b>\nGitHub → Actions tab me run kholkar fail hue step ka log dekho. Aksar Yahoo ne rok diya hota hai; thodi der baad Run workflow se dobara chalao.')}
+const run={close,morning,weekly,recheck,fail,diag,intraday}[MODE]||close;
+run().catch(async e=>{console.error(e);try{if(!SELF&&MODE!='fail')await tg('❌ Fenix Pro ('+MODE+') error: '+esc(String(e.message||e).slice(0,200)))}catch(x){}process.exit(1)});
