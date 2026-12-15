@@ -5,8 +5,8 @@ import { gunzipSync } from 'node:zlib';
 const MASTER_URL =
   'https://assets.upstox.com/market-quote/instruments/exchange/complete.json.gz';
 
-// Explicitly reviewed legacy-symbol aliases.
-// Ambiguous corporate actions are intentionally excluded.
+// Six previously reviewed symbol/ISIN pairs.
+// HEG is deliberately excluded until its history and identity are confirmed.
 const approved = {
   ZOMATO: {
     symbol: 'ETERNAL',
@@ -20,10 +20,6 @@ const approved = {
     symbol: 'AWL',
     isin: 'INE699H01024'
   },
-  HEG: {
-    symbol: 'HEGRAPHITE',
-    isin: 'INE0Y9J01020'
-  },
   IBULHSGFIN: {
     symbol: 'SAMMAANCAP',
     isin: 'INE148I01020'
@@ -35,6 +31,14 @@ const approved = {
   RAILVIKAS: {
     symbol: 'RVNL',
     isin: 'INE415G01027'
+  }
+};
+
+const pending = {
+  HEG: {
+    expected_symbol: 'HEGRAPHITE',
+    expected_isin: 'INE0Y9J01020',
+    reason: 'INSUFFICIENT_HISTORY_AND_IDENTITY_REVIEW_REQUIRED'
   }
 };
 
@@ -114,14 +118,26 @@ async function main() {
     });
   }
 
+  const reviewPending = Object.entries(pending).map(
+    ([oldSymbol, item]) => ({
+      old_symbol: oldSymbol,
+      ...item,
+      status: 'REVIEW_PENDING',
+      production_mapping_allowed: false
+    })
+  );
+
   const report = {
     generated_at: new Date().toISOString(),
     source: 'Upstox complete instrument master',
     automatic_live_mapping: false,
+    production_mapping_changed: false,
     verified_count: verified.length,
     rejected_count: rejected.length,
+    review_pending_count: reviewPending.length,
     verified,
-    rejected
+    rejected,
+    review_pending: reviewPending
   };
 
   fs.writeFileSync(
@@ -131,6 +147,7 @@ async function main() {
 
   console.log('VERIFIED:', verified.length);
   console.log('REJECTED:', rejected.length);
+  console.log('REVIEW PENDING:', reviewPending.length);
   console.log(JSON.stringify(report, null, 2));
 }
 
