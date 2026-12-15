@@ -1,0 +1,44 @@
+
+name: Upstox Source Smoke Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upstox-source-smoke-test
+  cancel-in-progress: false
+
+jobs:
+  source-test:
+    name: Read-only Upstox data verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check script syntax
+        run: node --check upstox-source-smoke-test.mjs
+
+      - name: Run Upstox source test
+        env:
+          UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
+        run: node upstox-source-smoke-test.mjs
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: upstox-source-smoke-report
+          path: upstox-source-smoke-report.json
+          if-no-files-found: warn
+          retention-days: 7
