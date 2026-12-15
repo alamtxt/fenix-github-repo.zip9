@@ -14,13 +14,7 @@ on:
         description: 'Kya chalana hai?'
         default: 'close'
         type: choice
-        options:
-          - close
-          - morning
-          - weekly
-          - recheck
-          - diag
-          - intraday
+        options: [close, morning, weekly, recheck, diag, intraday]
 
 concurrency:
   group: fenix
@@ -36,8 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 20
 
@@ -57,14 +50,10 @@ jobs:
           else
             MODE="close"
           fi
+          echo "mode=$MODE" >> $GITHUB_OUTPUT
+          echo "SCAN_MODE=$MODE" >> $GITHUB_ENV
 
-          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
-          echo "SCAN_MODE=$MODE" >> "$GITHUB_ENV"
-
-      - name: Tests
-        run: node --test tests.mjs
-
-      - name: Check Upstox token
+      - name: Upstox token check
         env:
           UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
         run: |
@@ -72,7 +61,10 @@ jobs:
             echo "::error::UPSTOX_ACCESS_TOKEN GitHub Secret missing"
             exit 1
           fi
-          echo "Upstox token secret is configured."
+          echo "Upstox token present (value hidden)."
+
+      - name: Tests
+        run: node --test tests.mjs
 
       - name: Scan + Telegram
         env:
@@ -83,7 +75,7 @@ jobs:
           YAHOO_PROXY_KEY: ${{ secrets.YAHOO_PROXY_KEY }}
         run: node scan.mjs --mode=${{ env.SCAN_MODE }}
 
-      - name: Data save
+      - name: Data save (commit)
         if: success()
         run: |
           git config user.name "fenix-bot"
