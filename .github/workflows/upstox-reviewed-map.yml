@@ -1,0 +1,37 @@
+
+name: Upstox Reviewed Symbol Map
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "upstox-reviewed-map.mjs"
+      - ".github/workflows/upstox-reviewed-map.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  reviewed-symbol-map:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Generate reviewed symbol map
+        run: node upstox-reviewed-map.mjs
+
+      - name: Upload reviewed symbol report
+        uses: actions/upload-artifact@v4
+        with:
+          name: upstox-reviewed-symbol-map
+          path: upstox-reviewed-symbol-map.json
+          if-no-files-found: error
+          retention-days: 30
