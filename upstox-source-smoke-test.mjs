@@ -163,10 +163,13 @@ async function main() {
 
   const now = new Date();
   const to = now.toISOString().slice(0, 10);
+
+  // Three-year daily history test
   const dailyFrom = new Date(
-    now.getTime() - 365 * 86400000
+    now.getTime() - 3 * 365 * 86400000
   ).toISOString().slice(0, 10);
 
+  // Keep the existing 30-day five-minute test
   const minuteFrom = new Date(
     now.getTime() - 30 * 86400000
   ).toISOString().slice(0, 10);
@@ -226,6 +229,11 @@ async function main() {
         dailyFrom,
         to
       );
+
+      result.daily.historyCheck =
+        result.daily.valid >= 420
+          ? "MINIMUM_HISTORY_AVAILABLE"
+          : "INSUFFICIENT_FOR_PRODUCTION_VALIDATION";
     } catch (error) {
       result.dailyError = error.message;
     }
@@ -243,13 +251,14 @@ async function main() {
       result.fiveMinuteError = error.message;
     }
 
-    const dailyOK = result.daily?.valid > 0;
+    const dailyOK = result.daily?.valid >= 420;
     const minuteOK = result.fiveMinute?.valid > 0;
 
     result.status =
       dailyOK && minuteOK ? "BOTH_DATA_AVAILABLE" :
-      dailyOK ? "DAILY_ONLY" :
+      dailyOK ? "DAILY_HISTORY_ONLY" :
       minuteOK ? "FIVE_MINUTE_ONLY" :
+      result.daily?.valid > 0 ? "DAILY_HISTORY_INSUFFICIENT" :
       "NO_VALID_DATA";
 
     results.push(result);
@@ -262,6 +271,11 @@ async function main() {
     purpose: "ISOLATED_READ_ONLY_PAPER_TEST",
     productionMappingChanged: false,
     productionScannerChanged: false,
+    validationReference: {
+      minimumDailyCandles: 420,
+      dailyTestPeriod: "3 years",
+      fiveMinuteTestPeriod: "30 days"
+    },
     periods: {
       dailyFrom,
       fiveMinuteFrom: minuteFrom,
@@ -276,11 +290,14 @@ async function main() {
       bothAvailable: results.filter(
         x => x.status === "BOTH_DATA_AVAILABLE"
       ).length,
-      dailyOnly: results.filter(
-        x => x.status === "DAILY_ONLY"
+      dailyHistoryOnly: results.filter(
+        x => x.status === "DAILY_HISTORY_ONLY"
       ).length,
       fiveMinuteOnly: results.filter(
         x => x.status === "FIVE_MINUTE_ONLY"
+      ).length,
+      insufficientDailyHistory: results.filter(
+        x => x.status === "DAILY_HISTORY_INSUFFICIENT"
       ).length,
       noValidData: results.filter(
         x => x.status === "NO_VALID_DATA"
