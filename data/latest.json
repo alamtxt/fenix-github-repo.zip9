@@ -1,5 +1,5 @@
 {
- "date": "2026-12-15",
+ "date": "2026-12-16",
  "reg": "🟢 Nifty UPTREND",
  "up": [
   {
@@ -173,62 +173,6 @@
    "info": null
   },
   {
-   "n": "SAIL",
-   "dir": -1,
-   "tier": "S",
-   "sc": 0.9473684210526315,
-   "bull": 13,
-   "bear": 0,
-   "p": 155.99,
-   "adx": 27.76907358032717,
-   "rsi": 35.88855440666818,
-   "day": 0.025649246553394178,
-   "five": -3.441658929124114,
-   "stop": 164.79271777398714,
-   "t1": 151.58864111300645,
-   "atr": 4.401358886993568,
-   "sd": 2.032387075059446,
-   "nd": {
-    "n": 139,
-    "win": 46.043165467625904,
-    "lb": 37.97489022180062,
-    "base": 47.93233082706767,
-    "edge": -1.889165359441769,
-    "avg": -0.2368333572330816
-   },
-   "rank": 93.45070420100512,
-   "close": 155.99,
-   "info": null
-  },
-  {
-   "n": "OIL",
-   "dir": -1,
-   "tier": "S",
-   "sc": 0.9473684210526315,
-   "bull": 13,
-   "bear": 0,
-   "p": 422.5,
-   "adx": 22.84793187177055,
-   "rsi": 39.387719860821065,
-   "day": -0.8215962441314506,
-   "five": -2.996211686373551,
-   "stop": 441.1682882845111,
-   "t1": 413.1658558577445,
-   "atr": 9.334144142255544,
-   "sd": 1.3954808790130593,
-   "nd": {
-    "n": 166,
-    "win": 44.57831325301205,
-    "lb": 37.22451697584374,
-    "base": 48.30827067669173,
-    "edge": -3.7299574236796786,
-    "avg": -0.10936787720531373
-   },
-   "rank": 92.3995451701651,
-   "close": 422.5,
-   "info": null
-  },
-  {
    "n": "KEI",
    "dir": -1,
    "tier": "S",
@@ -257,6 +201,34 @@
    "info": null
   },
   {
+   "n": "SAIL",
+   "dir": -1,
+   "tier": "S",
+   "sc": 0.8947368421052632,
+   "bull": 12,
+   "bear": 0,
+   "p": 154.49,
+   "adx": 29.07086166996743,
+   "rsi": 33.820828353712955,
+   "day": -0.9616001025706811,
+   "five": -4.782742681047758,
+   "stop": 163.19823793298806,
+   "t1": 150.135881033506,
+   "atr": 4.354118966494026,
+   "sd": 2.025144791987608,
+   "nd": {
+    "n": 140,
+    "win": 46.42857142857143,
+    "lb": 38.373105430024005,
+    "base": 48.030018761726076,
+    "edge": -1.6014473331546455,
+    "avg": -0.2282731182344833
+   },
+   "rank": 87.1660615202971,
+   "close": 154.49,
+   "info": null
+  },
+  {
    "n": "NMDC",
    "dir": -1,
    "tier": "S",
@@ -282,6 +254,34 @@
    },
    "rank": 86.5228720992046,
    "close": 65.85,
+   "info": null
+  },
+  {
+   "n": "VOLTAMP",
+   "dir": -1,
+   "tier": "S",
+   "sc": 0.8771929824561403,
+   "bull": 12,
+   "bear": 0,
+   "p": 9472.5,
+   "adx": 20.536365639509903,
+   "rsi": 42.04568677974149,
+   "day": -0.29472133045629345,
+   "five": -1.2612706520039652,
+   "stop": 9931.816070666788,
+   "t1": 9242.841964666606,
+   "atr": 229.65803533339377,
+   "sd": 1.617916787671041,
+   "nd": {
+    "n": 183,
+    "win": 51.91256830601093,
+    "lb": 44.708876697397315,
+    "base": 55.1594746716698,
+    "edge": -3.246906365658866,
+    "avg": -0.07484427761555573
+   },
+   "rank": 85.17150493877162,
+   "close": 9472.5,
    "info": null
   }
  ],
@@ -321,115 +321,115 @@
      "host": "upstox",
      "symbol": "TATAMOTORS.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: TATAMOTORS -> TATAMOTORS",
-     "time": "2026-12-16T19:57:22.223Z"
+     "time": "2026-12-17T16:41:04.918Z"
     },
     {
      "host": "upstox",
      "symbol": "LTIM.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: LTIM -> LTIM",
-     "time": "2026-12-16T19:57:24.774Z"
+     "time": "2026-12-17T16:41:07.209Z"
     },
     {
      "host": "upstox",
      "symbol": "ICICIPRULI.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: ICICIPRULI -> ICICIPRULI",
-     "time": "2026-12-16T19:57:43.265Z"
+     "time": "2026-12-17T16:41:25.976Z"
     },
     {
      "host": "upstox",
      "symbol": "AKZOINDIA.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: AKZOINDIA -> AKZOINDIA",
-     "time": "2026-12-16T19:58:06.317Z"
+     "time": "2026-12-17T16:41:49.930Z"
     },
     {
      "host": "upstox",
      "symbol": "GSPL.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: GSPL -> GSPL",
-     "time": "2026-12-16T19:58:34.071Z"
+     "time": "2026-12-17T16:42:16.781Z"
     },
     {
      "host": "upstox",
      "symbol": "GUJGASLTD.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: GUJGASLTD -> GUJGASLTD",
-     "time": "2026-12-16T19:58:34.112Z"
+     "time": "2026-12-17T16:42:16.902Z"
     },
     {
      "host": "upstox",
      "symbol": "HEG.NS",
      "error": "HEG_MAPPING_REVIEW_PENDING",
-     "time": "2026-12-16T19:58:35.117Z"
+     "time": "2026-12-17T16:42:17.827Z"
     },
     {
      "host": "upstox",
      "symbol": "IIFLSEC.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: IIFLSEC -> IIFLSEC",
-     "time": "2026-12-16T19:58:39.056Z"
+     "time": "2026-12-17T16:42:22.040Z"
     },
     {
      "host": "upstox",
      "symbol": "INFIBEAM.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: INFIBEAM -> INFIBEAM",
-     "time": "2026-12-16T19:58:39.569Z"
+     "time": "2026-12-17T16:42:22.559Z"
     },
     {
      "host": "upstox",
      "symbol": "ISEC.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: ISEC -> ISEC",
-     "time": "2026-12-16T19:58:41.340Z"
+     "time": "2026-12-17T16:42:24.035Z"
     },
     {
      "host": "upstox",
      "symbol": "JBCHEPHARM.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: JBCHEPHARM -> JBCHEPHARM",
-     "time": "2026-12-16T19:58:42.288Z"
+     "time": "2026-12-17T16:42:24.828Z"
     },
     {
      "host": "upstox",
      "symbol": "LAXMIMACH.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: LAXMIMACH -> LAXMIMACH",
-     "time": "2026-12-16T19:58:50.406Z"
+     "time": "2026-12-17T16:42:33.033Z"
     },
     {
      "host": "upstox",
      "symbol": "RAJESHEXPO.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: RAJESHEXPO -> RAJESHEXPO",
-     "time": "2026-12-16T19:59:05.101Z"
+     "time": "2026-12-17T16:42:48.118Z"
     },
     {
      "host": "upstox",
      "symbol": "RAYMOND.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: RAYMOND -> RAYMOND",
-     "time": "2026-12-16T19:59:05.950Z"
+     "time": "2026-12-17T16:42:48.582Z"
     },
     {
      "host": "upstox",
      "symbol": "STLTECH.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: STLTECH -> STLTECH",
-     "time": "2026-12-16T19:59:15.632Z"
+     "time": "2026-12-17T16:42:58.604Z"
     },
     {
      "host": "upstox",
      "symbol": "SUVENPHAR.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: SUVENPHAR -> SUVENPHAR",
-     "time": "2026-12-16T19:59:17.488Z"
+     "time": "2026-12-17T16:43:00.083Z"
     },
     {
      "host": "upstox",
      "symbol": "SWANENERGY.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: SWANENERGY -> SWANENERGY",
-     "time": "2026-12-16T19:59:17.608Z"
+     "time": "2026-12-17T16:43:00.204Z"
     },
     {
      "host": "upstox",
      "symbol": "TV18BRDCST.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: TV18BRDCST -> TV18BRDCST",
-     "time": "2026-12-16T19:59:23.150Z"
+     "time": "2026-12-17T16:43:06.084Z"
     },
     {
      "host": "upstox",
      "symbol": "KALPATPOWR.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: KALPATPOWR -> KALPATPOWR",
-     "time": "2026-12-16T19:59:32.245Z"
+     "time": "2026-12-17T16:43:14.869Z"
     }
    ]
   },
