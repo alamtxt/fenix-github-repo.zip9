@@ -1,6 +1,6 @@
 {
  "version": "3.0.0",
- "updated": "2026-12-28T20:55:39.903Z",
+ "updated": "2026-12-29T18:10:58.098Z",
  "status": {
   "s": "LEARNING",
   "n": 0,
@@ -29,16 +29,15 @@
   "open": 0
  },
  "health": {
-  "scanned": 484,
+  "scanned": 501,
   "total": 556,
   "skipped": {
-   "stale": 17,
    "no-data": 19,
    "jump-or-split": 11,
    "kam-liquid": 24,
    "short-history": 1
   },
-  "sec": 137,
+  "sec": 136,
   "src": {
    "primary": 538,
    "backup": 0,
@@ -47,123 +46,122 @@
    "upstox": 538,
    "mappingFail": 18,
    "codes": {
-    "UPSTOX_200": 538,
-    "UPSTOX_502": 1
+    "UPSTOX_200": 538
    },
    "errors": [
     {
      "host": "upstox",
      "symbol": "TATAMOTORS.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: TATAMOTORS -> TATAMOTORS",
-     "time": "2026-12-28T20:53:26.199Z"
+     "time": "2026-12-29T18:08:45.272Z"
     },
     {
      "host": "upstox",
      "symbol": "LTIM.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: LTIM -> LTIM",
-     "time": "2026-12-28T20:53:28.467Z"
+     "time": "2026-12-29T18:08:47.522Z"
     },
     {
      "host": "upstox",
      "symbol": "ICICIPRULI.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: ICICIPRULI -> ICICIPRULI",
-     "time": "2026-12-28T20:53:47.550Z"
+     "time": "2026-12-29T18:09:06.320Z"
     },
     {
      "host": "upstox",
      "symbol": "AKZOINDIA.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: AKZOINDIA -> AKZOINDIA",
-     "time": "2026-12-28T20:54:10.710Z"
+     "time": "2026-12-29T18:09:29.331Z"
     },
     {
      "host": "upstox",
      "symbol": "GSPL.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: GSPL -> GSPL",
-     "time": "2026-12-28T20:54:38.000Z"
+     "time": "2026-12-29T18:09:56.874Z"
     },
     {
      "host": "upstox",
      "symbol": "GUJGASLTD.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: GUJGASLTD -> GUJGASLTD",
-     "time": "2026-12-28T20:54:38.121Z"
+     "time": "2026-12-29T18:09:56.995Z"
     },
     {
      "host": "upstox",
      "symbol": "HEG.NS",
      "error": "HEG_MAPPING_REVIEW_PENDING",
-     "time": "2026-12-28T20:54:39.072Z"
+     "time": "2026-12-29T18:09:57.895Z"
     },
     {
      "host": "upstox",
      "symbol": "IIFLSEC.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: IIFLSEC -> IIFLSEC",
-     "time": "2026-12-28T20:54:43.318Z"
+     "time": "2026-12-29T18:10:01.925Z"
     },
     {
      "host": "upstox",
      "symbol": "INFIBEAM.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: INFIBEAM -> INFIBEAM",
-     "time": "2026-12-28T20:54:43.815Z"
+     "time": "2026-12-29T18:10:02.638Z"
     },
     {
      "host": "upstox",
      "symbol": "ISEC.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: ISEC -> ISEC",
-     "time": "2026-12-28T20:54:45.870Z"
+     "time": "2026-12-29T18:10:04.671Z"
     },
     {
      "host": "upstox",
      "symbol": "JBCHEPHARM.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: JBCHEPHARM -> JBCHEPHARM",
-     "time": "2026-12-28T20:54:46.081Z"
+     "time": "2026-12-29T18:10:05.179Z"
     },
     {
      "host": "upstox",
      "symbol": "LAXMIMACH.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: LAXMIMACH -> LAXMIMACH",
-     "time": "2026-12-28T20:54:54.355Z"
+     "time": "2026-12-29T18:10:13.493Z"
     },
     {
      "host": "upstox",
      "symbol": "RAJESHEXPO.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: RAJESHEXPO -> RAJESHEXPO",
-     "time": "2026-12-28T20:55:09.327Z"
+     "time": "2026-12-29T18:10:28.451Z"
     },
     {
      "host": "upstox",
      "symbol": "RAYMOND.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: RAYMOND -> RAYMOND",
-     "time": "2026-12-28T20:55:10.397Z"
+     "time": "2026-12-29T18:10:28.962Z"
     },
     {
      "host": "upstox",
      "symbol": "STLTECH.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: STLTECH -> STLTECH",
-     "time": "2026-12-28T20:55:19.848Z"
+     "time": "2026-12-29T18:10:39.014Z"
     },
     {
      "host": "upstox",
      "symbol": "SUVENPHAR.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: SUVENPHAR -> SUVENPHAR",
-     "time": "2026-12-28T20:55:21.442Z"
+     "time": "2026-12-29T18:10:40.237Z"
     },
     {
      "host": "upstox",
      "symbol": "SWANENERGY.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: SWANENERGY -> SWANENERGY",
-     "time": "2026-12-28T20:55:21.564Z"
+     "time": "2026-12-29T18:10:40.357Z"
     },
     {
      "host": "upstox",
      "symbol": "TV18BRDCST.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: TV18BRDCST -> TV18BRDCST",
-     "time": "2026-12-28T20:55:27.407Z"
+     "time": "2026-12-29T18:10:46.495Z"
     },
     {
      "host": "upstox",
      "symbol": "KALPATPOWR.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: KALPATPOWR -> KALPATPOWR",
-     "time": "2026-12-28T20:55:36.381Z"
+     "time": "2026-12-29T18:10:55.263Z"
     }
    ]
   },

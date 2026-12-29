@@ -22,8 +22,8 @@
     "n": 184,
     "win": 52.17391304347826,
     "lb": 44.98567949838235,
-    "base": 49.81203007518797,
-    "edge": 2.3618829682902884,
+    "base": 49.90583804143126,
+    "edge": 2.2680750020469986,
     "avg": 0.07663112015449991
    },
    "rank": 89.08030581392399,
@@ -50,8 +50,8 @@
     "n": 158,
     "win": 50,
     "lb": 42.29662581198122,
-    "base": 48.30827067669173,
-    "edge": 1.691729323308273,
+    "base": 48.39924670433145,
+    "edge": 1.6007532956685466,
     "avg": 0.2121636972737634
    },
    "rank": 88.98926613624879,
@@ -78,8 +78,8 @@
     "n": 209,
     "win": 52.15311004784689,
     "lb": 45.403019344635524,
-    "base": 47.368421052631575,
-    "edge": 4.784688995215312,
+    "base": 47.45762711864407,
+    "edge": 4.695482929202818,
     "avg": 0.20874259135754328
    },
    "rank": 85.1179713042975,
@@ -103,12 +103,12 @@
    "atr": 288.21598371361813,
    "sd": 1.9464686844121177,
    "nd": {
-    "n": 231,
-    "win": 55.41125541125541,
-    "lb": 48.96471115602599,
-    "base": 52.819548872180455,
-    "edge": 2.5917065390749556,
-    "avg": 0.24151850617285492
+    "n": 230,
+    "win": 55.65217391304348,
+    "lb": 49.191090980772024,
+    "base": 52.91902071563088,
+    "edge": 2.733153197412598,
+    "avg": 0.2427011524119577
    },
    "rank": 80.06363385473956,
    "close": 12954,
@@ -131,12 +131,12 @@
    "atr": 24.887869900748395,
    "sd": 2.368779243800903,
    "nd": {
-    "n": 242,
-    "win": 48.760330578512395,
-    "lb": 42.5313289834696,
-    "base": 48.87218045112782,
-    "edge": -0.1118498726154229,
-    "avg": 0.07211360241411038
+    "n": 241,
+    "win": 48.96265560165975,
+    "lb": 42.71724330199749,
+    "base": 48.96421845574388,
+    "edge": -0.0015628540841348126,
+    "avg": 0.07260875457674569
    },
    "rank": 91.19183727112913,
    "close": 918,
@@ -161,12 +161,12 @@
    "atr": 8.760532523701258,
    "sd": 1.3673742557086965,
    "nd": {
-    "n": 224,
-    "win": 54.01785714285714,
-    "lb": 47.47828966820006,
-    "base": 52.443609022556394,
-    "edge": 1.5742481203007443,
-    "avg": 0.08070926501790313
+    "n": 223,
+    "win": 53.81165919282511,
+    "lb": 47.25896250412829,
+    "base": 52.35404896421846,
+    "edge": 1.4576102286066543,
+    "avg": 0.07739036583993303
    },
    "rank": 85.24167205658223,
    "close": 397.9,
@@ -192,8 +192,8 @@
     "n": 140,
     "win": 46.42857142857143,
     "lb": 38.373105430024005,
-    "base": 50.37593984962406,
-    "edge": -3.94736842105263,
+    "base": 50.282485875706215,
+    "edge": -3.853914447134784,
     "avg": -0.24840288763914323
    },
    "rank": 86.85098740179151,
@@ -217,12 +217,12 @@
    "atr": 4.104311427111583,
    "sd": 1.8720880042838024,
    "nd": {
-    "n": 139,
-    "win": 47.482014388489205,
-    "lb": 39.36014333920228,
-    "base": 48.30827067669173,
-    "edge": -0.8262562882025222,
-    "avg": -0.2309159280620466
+    "n": 138,
+    "win": 47.10144927536232,
+    "lb": 38.96484796077954,
+    "base": 48.21092278719397,
+    "edge": -1.109473511831652,
+    "avg": -0.25628226859740516
    },
    "rank": 85.66331051605579,
    "close": 149.8,
@@ -276,8 +276,8 @@
     "n": 137,
     "win": 52.55474452554745,
     "lb": 44.23782454608222,
-    "base": 53.75939849624061,
-    "edge": -1.2046539706931583,
+    "base": 53.86064030131826,
+    "edge": -1.3058957757708143,
     "avg": -0.00871176509129228
    },
    "rank": 84.30675174019866,
@@ -297,16 +297,15 @@
   "why": "abhi 0/50 closed picks – pehle itne tak sirf seekhna"
  },
  "health": {
-  "scanned": 484,
+  "scanned": 501,
   "total": 556,
   "skipped": {
-   "stale": 17,
    "no-data": 19,
    "jump-or-split": 11,
    "kam-liquid": 24,
    "short-history": 1
   },
-  "sec": 137,
+  "sec": 136,
   "src": {
    "primary": 538,
    "backup": 0,
@@ -315,123 +314,122 @@
    "upstox": 538,
    "mappingFail": 18,
    "codes": {
-    "UPSTOX_200": 538,
-    "UPSTOX_502": 1
+    "UPSTOX_200": 538
    },
    "errors": [
     {
      "host": "upstox",
      "symbol": "TATAMOTORS.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: TATAMOTORS -> TATAMOTORS",
-     "time": "2026-12-28T20:53:26.199Z"
+     "time": "2026-12-29T18:08:45.272Z"
     },
     {
      "host": "upstox",
      "symbol": "LTIM.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: LTIM -> LTIM",
-     "time": "2026-12-28T20:53:28.467Z"
+     "time": "2026-12-29T18:08:47.522Z"
     },
     {
      "host": "upstox",
      "symbol": "ICICIPRULI.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: ICICIPRULI -> ICICIPRULI",
-     "time": "2026-12-28T20:53:47.550Z"
+     "time": "2026-12-29T18:09:06.320Z"
     },
     {
      "host": "upstox",
      "symbol": "AKZOINDIA.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: AKZOINDIA -> AKZOINDIA",
-     "time": "2026-12-28T20:54:10.710Z"
+     "time": "2026-12-29T18:09:29.331Z"
     },
     {
      "host": "upstox",
      "symbol": "GSPL.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: GSPL -> GSPL",
-     "time": "2026-12-28T20:54:38.000Z"
+     "time": "2026-12-29T18:09:56.874Z"
     },
     {
      "host": "upstox",
      "symbol": "GUJGASLTD.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: GUJGASLTD -> GUJGASLTD",
-     "time": "2026-12-28T20:54:38.121Z"
+     "time": "2026-12-29T18:09:56.995Z"
     },
     {
      "host": "upstox",
      "symbol": "HEG.NS",
      "error": "HEG_MAPPING_REVIEW_PENDING",
-     "time": "2026-12-28T20:54:39.072Z"
+     "time": "2026-12-29T18:09:57.895Z"
     },
     {
      "host": "upstox",
      "symbol": "IIFLSEC.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: IIFLSEC -> IIFLSEC",
-     "time": "2026-12-28T20:54:43.318Z"
+     "time": "2026-12-29T18:10:01.925Z"
     },
     {
      "host": "upstox",
      "symbol": "INFIBEAM.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: INFIBEAM -> INFIBEAM",
-     "time": "2026-12-28T20:54:43.815Z"
+     "time": "2026-12-29T18:10:02.638Z"
     },
     {
      "host": "upstox",
      "symbol": "ISEC.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: ISEC -> ISEC",
-     "time": "2026-12-28T20:54:45.870Z"
+     "time": "2026-12-29T18:10:04.671Z"
     },
     {
      "host": "upstox",
      "symbol": "JBCHEPHARM.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: JBCHEPHARM -> JBCHEPHARM",
-     "time": "2026-12-28T20:54:46.081Z"
+     "time": "2026-12-29T18:10:05.179Z"
     },
     {
      "host": "upstox",
      "symbol": "LAXMIMACH.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: LAXMIMACH -> LAXMIMACH",
-     "time": "2026-12-28T20:54:54.355Z"
+     "time": "2026-12-29T18:10:13.493Z"
     },
     {
      "host": "upstox",
      "symbol": "RAJESHEXPO.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: RAJESHEXPO -> RAJESHEXPO",
-     "time": "2026-12-28T20:55:09.327Z"
+     "time": "2026-12-29T18:10:28.451Z"
     },
     {
      "host": "upstox",
      "symbol": "RAYMOND.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: RAYMOND -> RAYMOND",
-     "time": "2026-12-28T20:55:10.397Z"
+     "time": "2026-12-29T18:10:28.962Z"
     },
     {
      "host": "upstox",
      "symbol": "STLTECH.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: STLTECH -> STLTECH",
-     "time": "2026-12-28T20:55:19.848Z"
+     "time": "2026-12-29T18:10:39.014Z"
     },
     {
      "host": "upstox",
      "symbol": "SUVENPHAR.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: SUVENPHAR -> SUVENPHAR",
-     "time": "2026-12-28T20:55:21.442Z"
+     "time": "2026-12-29T18:10:40.237Z"
     },
     {
      "host": "upstox",
      "symbol": "SWANENERGY.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: SWANENERGY -> SWANENERGY",
-     "time": "2026-12-28T20:55:21.564Z"
+     "time": "2026-12-29T18:10:40.357Z"
     },
     {
      "host": "upstox",
      "symbol": "TV18BRDCST.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: TV18BRDCST -> TV18BRDCST",
-     "time": "2026-12-28T20:55:27.407Z"
+     "time": "2026-12-29T18:10:46.495Z"
     },
     {
      "host": "upstox",
      "symbol": "KALPATPOWR.NS",
      "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: KALPATPOWR -> KALPATPOWR",
-     "time": "2026-12-28T20:55:36.381Z"
+     "time": "2026-12-29T18:10:55.263Z"
     }
    ]
   },
