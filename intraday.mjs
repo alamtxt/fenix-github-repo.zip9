@@ -219,10 +219,16 @@ async function fetchUpstox5(symbol){
   const from=new Date(Date.now()-30*86400000)
     .toISOString().slice(0,10);
 
-  const url=API+
-    encodeURIComponent(instrument.instrument_key)+
-    '/minutes/5/'+to+'/'+from;
+  const key=encodeURIComponent(instrument.instrument_key);
 
+  // Historical API stops at the previous day; today's candles are separate.
+  const history=await candleRequest(API+key+'/minutes/5/'+to+'/'+from);
+  const current=await candleRequest(API+'intraday/'+key+'/minutes/5');
+
+  return validateCandles([...current,...history],symbol);
+}
+
+async function candleRequest(url){
   let lastError=null;
 
   for(let attempt=0;attempt<3;attempt++){
@@ -260,7 +266,10 @@ async function fetchUpstox5(symbol){
       if(body?.status&&body.status!=='success')
         throw new Error('Upstox API status: '+body.status);
 
-      return validateCandles(body?.data?.candles,symbol);
+      const candles=body?.data?.candles;
+      if(!Array.isArray(candles))
+        throw new Error('Upstox intraday candles missing');
+      return candles;
     }catch(e){
       lastError=e;
       if(attempt<2)await sleep(1000*(attempt+1));

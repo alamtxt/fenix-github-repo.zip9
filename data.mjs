@@ -367,7 +367,21 @@ async function getUpstoxBars(symbol){
     '/days/1/'+to+'/'+from;
 
   const body=await upstoxJson(url,key);
-  const bars=validateUpstoxCandles(body?.data?.candles,key);
+  const history=body?.data?.candles;
+  if(!Array.isArray(history))throw new Error('Upstox candles missing');
+
+  // Historical API stops at the previous day; today's candle is separate.
+  let current=[];
+  try{
+    const day=await upstoxJson(
+      API+'intraday/'+encodeURIComponent(instrument.instrument_key)+'/days/1',
+      key
+    );
+    current=day?.data?.candles||[];
+  }catch(e){
+    errorLog('upstox-today',key,e.message||e);
+  }
+  const bars=validateUpstoxCandles([...current,...history],key);
 
   barsCache.set(key,{at:Date.now(),bars});
   stats.upstox++;
