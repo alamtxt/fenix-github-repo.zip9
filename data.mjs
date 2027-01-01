@@ -172,8 +172,6 @@ async function getMaster(){
     const master=JSON.parse(gunzipSync(compressed).toString('utf8'));
     if(!Array.isArray(master))throw new Error('Invalid Upstox instrument master');
 
-    // Exact symbol mapping does not require ISIN.
-    // Known legacy aliases are still verified against their exact ISIN.
     const equities=master.filter(x=>
       x.segment==='NSE_EQ'&&
       x.instrument_type==='EQ'&&
@@ -195,9 +193,22 @@ async function getMaster(){
   catch(e){masterPromise=null;throw e}
 }
 
-function uniqueMatch(records,predicate){
+// Count distinct instrument keys, not repeated rows.
+// If multiple different instrument keys match, reject the mapping.
+export function uniqueMatch(records,predicate){
+  if(!Array.isArray(records))return null;
+
   const found=records.filter(predicate);
-  return found.length===1?found[0]:null;
+  const unique=new Map();
+
+  for(const item of found){
+    const key=item?.instrument_key||item;
+    if(!unique.has(key))unique.set(key,item);
+  }
+
+  return unique.size===1
+    ?unique.values().next().value
+    :null;
 }
 
 async function resolveInstrument(symbol){
