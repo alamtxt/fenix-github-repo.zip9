@@ -1,1 +1,72 @@
-[]
+[
+ {
+  "n": "SONACOMS",
+  "date": "2027-01-01",
+  "dir": 1,
+  "tier": "S",
+  "status": "pending"
+ },
+ {
+  "n": "ZOMATO",
+  "date": "2027-01-01",
+  "dir": 1,
+  "tier": "S",
+  "status": "pending"
+ },
+ {
+  "n": "ETERNAL",
+  "date": "2027-01-01",
+  "dir": 1,
+  "tier": "S",
+  "status": "pending"
+ },
+ {
+  "n": "PPLPHARMA",
+  "date": "2027-01-01",
+  "dir": 1,
+  "tier": "S",
+  "status": "pending"
+ },
+ {
+  "n": "NYKAA",
+  "date": "2027-01-01",
+  "dir": 1,
+  "tier": "S",
+  "status": "pending"
+ },
+ {
+  "n": "CONCOR",
+  "date": "2027-01-01",
+  "dir": -1,
+  "tier": "S",
+  "status": "pending"
+ },
+ {
+  "n": "ADANIENSOL",
+  "date": "2027-01-01",
+  "dir": -1,
+  "tier": "S",
+  "status": "pending"
+ },
+ {
+  "n": "TATASTEEL",
+  "date": "2027-01-01",
+  "dir": -1,
+  "tier": "S",
+  "status": "pending"
+ },
+ {
+  "n": "TIINDIA",
+  "date": "2027-01-01",
+  "dir": -1,
+  "tier": "S",
+  "status": "pending"
+ },
+ {
+  "n": "UTIAMC",
+  "date": "2027-01-01",
+  "dir": -1,
+  "tier": "S",
+  "status": "pending"
+ }
+]

@@ -1,6 +1,6 @@
 {
  "version": "3.0.0",
- "updated": "2026-12-31T19:48:38.797Z",
+ "updated": "2027-01-01T11:33:00.229Z",
  "status": {
   "s": "LEARNING",
   "n": 0,
@@ -29,141 +29,24 @@
   "open": 0
  },
  "health": {
-  "scanned": 496,
+  "scanned": 498,
   "total": 556,
   "skipped": {
    "no-data": 19,
    "jump-or-split": 11,
-   "kam-liquid": 29,
+   "kam-liquid": 27,
    "short-history": 1
   },
-  "sec": 270,
+  "sec": 271,
   "src": {
+   "upstox": 538,
    "primary": 538,
    "backup": 0,
-   "fail": 19,
-   "retry429": 0,
-   "upstox": 538,
-   "mappingFail": 18,
-   "codes": {
+   "failed": 19,
+   "mappingFailed": 18,
+   "http": {
     "UPSTOX_200": 1076
-   },
-   "errors": [
-    {
-     "host": "upstox",
-     "symbol": "TATAMOTORS.NS",
-     "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: TATAMOTORS -> TATAMOTORS",
-     "time": "2026-12-31T19:44:14.378Z"
-    },
-    {
-     "host": "upstox",
-     "symbol": "LTIM.NS",
-     "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: LTIM -> LTIM",
-     "time": "2026-12-31T19:44:18.365Z"
-    },
-    {
-     "host": "upstox",
-     "symbol": "ICICIPRULI.NS",
-     "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: ICICIPRULI -> ICICIPRULI",
-     "time": "2026-12-31T19:44:56.419Z"
-    },
-    {
-     "host": "upstox",
-     "symbol": "AKZOINDIA.NS",
-     "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: AKZOINDIA -> AKZOINDIA",
-     "time": "2026-12-31T19:45:42.250Z"
-    },
-    {
-     "host": "upstox",
-     "symbol": "GSPL.NS",
-     "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: GSPL -> GSPL",
-     "time": "2026-12-31T19:46:37.545Z"
-    },
-    {
-     "host": "upstox",
-     "symbol": "GUJGASLTD.NS",
-     "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: GUJGASLTD -> GUJGASLTD",
-     "time": "2026-12-31T19:46:37.666Z"
-    },
-    {
-     "host": "upstox",
-     "symbol": "HEG.NS",
-     "error": "HEG_MAPPING_REVIEW_PENDING",
-     "time": "2026-12-31T19:46:39.040Z"
-    },
-    {
-     "host": "upstox",
-     "symbol": "IIFLSEC.NS",
-     "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: IIFLSEC -> IIFLSEC",
-     "time": "2026-12-31T19:46:47.057Z"
-    },
-    {
-     "host": "upstox",
-     "symbol": "INFIBEAM.NS",
-     "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: INFIBEAM -> INFIBEAM",
-     "time": "2026-12-31T19:46:49.321Z"
-    },
-    {
-     "host": "upstox",
-     "symbol": "ISEC.NS",
-     "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: ISEC -> ISEC",
-     "time": "2026-12-31T19:46:52.795Z"
-    },
-    {
-     "host": "upstox",
-     "symbol": "JBCHEPHARM.NS",
-     "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: JBCHEPHARM -> JBCHEPHARM",
-     "time": "2026-12-31T19:46:53.117Z"
-    },
-    {
-     "host": "upstox",
-     "symbol": "LAXMIMACH.NS",
-     "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: LAXMIMACH -> LAXMIMACH",
-     "time": "2026-12-31T19:47:10.109Z"
-    },
-    {
-     "host": "upstox",
-     "symbol": "RAJESHEXPO.NS",
-     "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: RAJESHEXPO -> RAJESHEXPO",
-     "time": "2026-12-31T19:47:40.173Z"
-    },
-    {
-     "host": "upstox",
-     "symbol": "RAYMOND.NS",
-     "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: RAYMOND -> RAYMOND",
-     "time": "2026-12-31T19:47:41.161Z"
-    },
-    {
-     "host": "upstox",
-     "symbol": "STLTECH.NS",
-     "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: STLTECH -> STLTECH",
-     "time": "2026-12-31T19:48:01.138Z"
-    },
-    {
-     "host": "upstox",
-     "symbol": "SUVENPHAR.NS",
-     "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: SUVENPHAR -> SUVENPHAR",
-     "time": "2026-12-31T19:48:04.190Z"
-    },
-    {
-     "host": "upstox",
-     "symbol": "SWANENERGY.NS",
-     "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: SWANENERGY -> SWANENERGY",
-     "time": "2026-12-31T19:48:04.311Z"
-    },
-    {
-     "host": "upstox",
-     "symbol": "TV18BRDCST.NS",
-     "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: TV18BRDCST -> TV18BRDCST",
-     "time": "2026-12-31T19:48:16.179Z"
-    },
-    {
-     "host": "upstox",
-     "symbol": "KALPATPOWR.NS",
-     "error": "INSTRUMENT_MAPPING_NOT_UNIQUE: KALPATPOWR -> KALPATPOWR",
-     "time": "2026-12-31T19:48:33.928Z"
-    }
-   ]
+   }
   },
   "version": "3.0.0"
  },

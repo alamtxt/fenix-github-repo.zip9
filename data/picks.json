@@ -1,1 +1,102 @@
-[]
+[
+ {
+  "date": "2027-01-01",
+  "n": "SONACOMS",
+  "dir": 1,
+  "close": 1025.3,
+  "tier": "S",
+  "stop": 972.96,
+  "t1": 1051.47,
+  "sector": null
+ },
+ {
+  "date": "2027-01-01",
+  "n": "ZOMATO",
+  "dir": 1,
+  "close": 417.95,
+  "tier": "S",
+  "stop": 399.97,
+  "t1": 426.94,
+  "sector": null
+ },
+ {
+  "date": "2027-01-01",
+  "n": "ETERNAL",
+  "dir": 1,
+  "close": 417.95,
+  "tier": "S",
+  "stop": 399.97,
+  "t1": 426.94,
+  "sector": null
+ },
+ {
+  "date": "2027-01-01",
+  "n": "PPLPHARMA",
+  "dir": 1,
+  "close": 277.05,
+  "tier": "S",
+  "stop": 259.46,
+  "t1": 285.85,
+  "sector": null
+ },
+ {
+  "date": "2027-01-01",
+  "n": "NYKAA",
+  "dir": 1,
+  "close": 388.25,
+  "tier": "S",
+  "stop": 369.15,
+  "t1": 397.8,
+  "sector": null
+ },
+ {
+  "date": "2027-01-01",
+  "n": "CONCOR",
+  "dir": -1,
+  "close": 387,
+  "tier": "S",
+  "stop": 405.33,
+  "t1": 377.83,
+  "sector": null
+ },
+ {
+  "date": "2027-01-01",
+  "n": "ADANIENSOL",
+  "dir": -1,
+  "close": 1236,
+  "tier": "S",
+  "stop": 1332.56,
+  "t1": 1187.72,
+  "sector": null
+ },
+ {
+  "date": "2027-01-01",
+  "n": "TATASTEEL",
+  "dir": -1,
+  "close": 155.2,
+  "tier": "S",
+  "stop": 161.94,
+  "t1": 151.83,
+  "sector": null
+ },
+ {
+  "date": "2027-01-01",
+  "n": "TIINDIA",
+  "dir": -1,
+  "close": 1969.7,
+  "tier": "S",
+  "stop": 2078.27,
+  "t1": 1915.41,
+  "sector": null
+ },
+ {
+  "date": "2027-01-01",
+  "n": "UTIAMC",
+  "dir": -1,
+  "close": 796.6,
+  "tier": "S",
+  "stop": 830.17,
+  "t1": 779.82,
+  "sector": null
+ }
+]
